@@ -39,3 +39,20 @@ it("publishes a Harness bundle addressed by the npm package name", async () => {
   expect(patch).toMatch(/id: copilot-api-provider\s+name: dsh-copilot-api/u)
   expect(client).toContain(`id: ${JSON.stringify(manifest.name)}`)
 })
+
+it("declares Harness-supplied packages as optional peers for profile installs", async () => {
+  const manifest = JSON.parse(await readFile(new URL("package.json", root), "utf8"))
+  for (const name of [
+    "@deepseek-ai/dsh-credentials",
+    "@deepseek-ai/dsh-launch-environment",
+    "@deepseek-ai/dsh-llm",
+    "@deepseek-ai/dsh-llm-pi-ai",
+    "@deepseek-ai/schemastery",
+    "@earendil-works/pi-ai",
+  ]) {
+    expect(manifest.peerDependencies?.[name], name).toEqual(expect.any(String))
+    expect(manifest.peerDependenciesMeta?.[name]?.optional, name).toBe(true)
+    expect(manifest.dependencies?.[name], name).toBeUndefined()
+    expect(manifest.optionalDependencies?.[name], name).toBeUndefined()
+  }
+})

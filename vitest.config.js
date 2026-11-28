@@ -16,7 +16,7 @@ export default defineConfig({
   plugins: [{
     name: "published-harness-settings", enforce: "pre",
     resolveId(id, importer) {
-      if (id === "../src/index.ts" && importer?.split("?", 1)[0] === profileHelper) {
+      if (id === "../src/index.ts" && importer && resolve(importer.split("?", 1)[0]) === profileHelper) {
         return fileURLToPath(import.meta.resolve("@deepseek-ai/dsh-settings"))
       }
     },
