@@ -29,8 +29,11 @@ export function createProfile(config: Settings, baseURL: string, models: readonl
     provider: "copilot-api", displayName: "Copilot API", api: config.protocol, baseURL,
     streamIdleTimeoutMs: config.streamIdleTimeoutMs,
     maxRequestImageBytes: config.maxRequestImageBytes,
+    maxRequestImages: 50,
+    imageOffloadCountQuantum: 10,
+    requestImageBudgetCount: 20,
     requestImagePixelBudget: config.requestImagePixelBudget,
-    requestImageMaxBytes: config.requestImageMaxBytes,
+    maxImageBytes: config.requestImageMaxBytes,
     retryPolicy: resolveRetryPolicy(config.retryPolicy, "copilot-api-provider retryPolicy"),
     modelErrors: new Map(),
     // Discovery describes capacity; only an explicit override becomes a request default.

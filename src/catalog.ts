@@ -21,10 +21,10 @@ async function waitForDiscovery(operation: Promise<void>, signal?: AbortSignal):
 async function boundedJson(response: Response, limit: number): Promise<unknown> {
   if (Number(response.headers.get("content-length")) > limit) {
     await response.body?.cancel()
-    throw new LlmError("copilot-api-provider: model catalog exceeds maxModelResponseBytes", "MODEL_DISCOVERY_FAILED")
+    throw new LlmError("copilot-api-provider: model catalog exceeds maxModelResponseBytes", "DISCOVERY_FAILED")
   }
   const reader = response.body?.getReader()
-  if (reader === undefined) throw new LlmError("copilot-api-provider: empty model response", "MODEL_DISCOVERY_FAILED")
+  if (reader === undefined) throw new LlmError("copilot-api-provider: empty model response", "DISCOVERY_FAILED")
   const chunks: Uint8Array[] = []
   let bytes = 0
   try {
@@ -32,11 +32,11 @@ async function boundedJson(response: Response, limit: number): Promise<unknown> 
       const next = await reader.read()
       if (next.done) break
       bytes += next.value.byteLength
-      if (bytes > limit) throw new LlmError("copilot-api-provider: model catalog exceeds maxModelResponseBytes", "MODEL_DISCOVERY_FAILED")
+      if (bytes > limit) throw new LlmError("copilot-api-provider: model catalog exceeds maxModelResponseBytes", "DISCOVERY_FAILED")
       chunks.push(next.value)
     }
     try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown }
-    catch { throw new LlmError("copilot-api-provider: /models returned invalid JSON", "MODEL_DISCOVERY_FAILED") }
+    catch { throw new LlmError("copilot-api-provider: /models returned invalid JSON", "DISCOVERY_FAILED") }
   } finally {
     await reader.cancel()
     reader.releaseLock()
@@ -101,7 +101,7 @@ export class CopilotModelCatalog {
       })
       if (!response.ok) {
         await response.body?.cancel()
-        throw new LlmError(`copilot-api-provider: model discovery failed (HTTP ${response.status}); check the gateway and credential`, "MODEL_DISCOVERY_FAILED")
+        throw new LlmError(`copilot-api-provider: model discovery failed (HTTP ${response.status}); check the gateway and credential`, "DISCOVERY_FAILED")
       }
       const payload = await boundedJson(response, config.maxModelResponseBytes)
       // Overrides are volatile: edits made during discovery belong to the new
@@ -116,7 +116,7 @@ export class CopilotModelCatalog {
     } catch (error) {
       if (this.lifecycle.signal.aborted) throw new LlmError("copilot-api-provider: plugin disposed", "ABORTED")
       const failure = error instanceof LlmError ? error : new LlmError(
-        "copilot-api-provider: model discovery failed; check the gateway URL, credential, and model metadata", "MODEL_DISCOVERY_FAILED",
+        "copilot-api-provider: model discovery failed; check the gateway URL, credential, and model metadata", "DISCOVERY_FAILED",
       )
       const message = this.snapshot === undefined ? failure.message : `${failure.message}; using the last successful catalog`
       const previous = this.failure

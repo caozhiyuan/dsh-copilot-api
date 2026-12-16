@@ -7,7 +7,7 @@ import LocalAttachments from '@deepseek-ai/dsh-attachment-local'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildModelCatalog } from 'harness-test/catalog'
+import { buildModelCatalog } from './model-catalog.ts'
 import { assemble } from './assemble.ts'
 import * as Copilot from '../src/index.ts'
 import { Options as Config } from '../src/config.ts'
@@ -300,7 +300,7 @@ describe('copilot-api directory refresh', () => {
     empty.server.models = { data: [] }
     expect(await empty.adapter.listModels('copilot-api')).toEqual([])
     const bounded = await directory({ maxModelResponseBytes: 4 })
-    await expect(bounded.catalog.refresh()).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
+    await expect(bounded.catalog.refresh()).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
     expect(bounded.catalog.models).toBeUndefined()
   })
 })

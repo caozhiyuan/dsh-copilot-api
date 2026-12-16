@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-DeepSeek Harness 的 copilot-api 网关插件。验证版本为 Harness `0.2.1-rc.2`。
+DeepSeek Harness 的 copilot-api 网关插件。验证版本为 Harness `0.3.0-rc.2`。
 
 ## 安装
 

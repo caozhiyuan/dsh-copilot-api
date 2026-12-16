@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: deepseek-ai/deepseek-harness
-          ref: 687f282e8625c6b8d11ff58211a90524be2e4317
+          ref: 3c8592f5417a5cb74e52832ac656260f3a3b58ee
           path: harness-source
           persist-credentials: false
 

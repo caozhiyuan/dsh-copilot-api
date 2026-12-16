@@ -2,7 +2,8 @@ import type {} from "@deepseek-ai/cordis-plugin-loader"
 import type {} from "@deepseek-ai/dsh-fs"
 import type { Context } from "@deepseek-ai/cordis"
 import { launchEnvironmentOf } from "@deepseek-ai/dsh-launch-environment"
-import { assertUsableApiKey, LlmError, resolveImageAttachmentAccess } from "@deepseek-ai/dsh-llm"
+import { normalizeApiKey } from "@deepseek-ai/dsh-credentials"
+import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from "@deepseek-ai/dsh-llm"
 import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from "@deepseek-ai/dsh-llm"
 import { Config, connectionOf } from "./config.ts"
 import { CopilotModelCatalog } from "./catalog.ts"
@@ -26,7 +27,14 @@ export function apply(ctx: Context, references: Config): void {
     if (value === undefined || value.length === 0) {
       throw new LlmError(`copilot-api-provider: store or export the ${keyRef} credential before using this provider`, "MISSING_CREDENTIAL")
     }
-    return assertUsableApiKey(value, name, keyRef)
+    const checked = normalizeApiKey(value)
+    if (!checked.ok) {
+      throw new LlmError(checked.reason === "empty"
+        ? `copilot-api-provider: the credential resolved from ${keyRef} is blank; set ${keyRef} to the raw gateway key`
+        : `copilot-api-provider: the credential resolved from ${keyRef} contains characters no HTTP header can carry; set ${keyRef} to the raw gateway key`,
+      INVALID_CREDENTIAL_CODE)
+    }
+    return checked.value
   }
   let registration: AdapterRegistrationHandle | undefined
   let directory: DirectoryRegistrationHandle | undefined

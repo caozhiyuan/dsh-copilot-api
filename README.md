@@ -2,7 +2,7 @@
 
 [Chinese](README.zh-CN.md)
 
-DeepSeek Harness provider for a copilot-api gateway. Tested with Harness `0.2.1-rc.2`.
+DeepSeek Harness provider for a copilot-api gateway. Tested with Harness `0.3.0-rc.2`.
 
 ## Install
 

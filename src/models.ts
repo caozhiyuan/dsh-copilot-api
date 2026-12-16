@@ -27,15 +27,15 @@ export function reasoningEfforts(value: unknown, protocol: Protocol): false | Re
 /** Parse the enriched /models response, preserving opaque, provider-prefixed IDs. */
 export function parseModels(payload: unknown, config: Settings): DiscoveredModel[] {
   if (!record(payload) || !Array.isArray(payload.data)) {
-    throw new LlmError("copilot-api-provider: /models must return a data array", "MODEL_DISCOVERY_FAILED")
+    throw new LlmError("copilot-api-provider: /models must return a data array", "DISCOVERY_FAILED")
   }
   const seen = new Set()
   return payload.data.map((entry: unknown): DiscoveredModel => {
     if (!record(entry) || typeof entry.id !== "string" || label(entry.id) === undefined) {
-      throw new LlmError("copilot-api-provider: /models contains an entry without a model id", "MODEL_DISCOVERY_FAILED")
+      throw new LlmError("copilot-api-provider: /models contains an entry without a model id", "DISCOVERY_FAILED")
     }
     const id = entry.id
-    if (seen.has(id)) throw new LlmError("copilot-api-provider: /models contains duplicate ids", "MODEL_DISCOVERY_FAILED")
+    if (seen.has(id)) throw new LlmError("copilot-api-provider: /models contains duplicate ids", "DISCOVERY_FAILED")
     seen.add(id)
     const input: Modality[] = ["text"]
     if (Array.isArray(entry.input_modalities) && entry.input_modalities.includes("image")) input.push("image")

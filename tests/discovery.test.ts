@@ -100,7 +100,7 @@ it('stops HTTP retries from model-card invalidations after failure and recovers 
     await vi.waitFor(() => { expect(frames.some(frame => !frame.ok)).toBe(true) })
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(endpoint.requests).toHaveLength(1)
-    await expect(ctx.llm.listModels('copilot-api')).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
+    await expect(ctx.llm.listModels('copilot-api')).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
     expect(endpoint.requests).toHaveLength(1)
 
     endpoint.modelStatus = 200
@@ -130,16 +130,37 @@ it('retries a cached missing credential when that credential changes', async () 
   expect(endpoint.requests[0]?.headers.authorization).toBe('Bearer test-restored-key')
 })
 
+it('trims surrounding whitespace from a usable gateway credential', async () => {
+  const endpoint = await server()
+  vi.stubEnv('COPILOT_DISCOVERY_KEY', '  padded-key  ')
+  const ctx = await host(endpoint)
+  expect(await ctx.llm.listModels('copilot-api')).toHaveLength(2)
+  expect(endpoint.requests[0]?.headers.authorization).toBe('Bearer padded-key')
+})
+
+it.each([
+  ['blank', '   ', 'is blank'],
+  ['header-unsafe', 'bad key', 'characters no HTTP header can carry'],
+])('rejects a %s credential without contacting the gateway', async (_label, value, fragment) => {
+  const endpoint = await server()
+  vi.stubEnv('COPILOT_DISCOVERY_KEY', value)
+  const ctx = await host(endpoint)
+  await expect(ctx.llm.listModels('copilot-api')).rejects.toMatchObject({
+    code: 'INVALID_CREDENTIAL', message: expect.stringContaining(fragment),
+  })
+  expect(endpoint.requests).toHaveLength(0)
+})
+
 it('does not notify again for an unchanged failure, and permits an explicit retry', async () => {
   const endpoint = await server()
   endpoint.modelStatus = 401
   const changed = vi.fn()
   const catalog = new CopilotModelCatalog(Options({}), endpoint.url, async () => 'test-key', changed, () => {})
   catalogs.push(catalog)
-  await expect(catalog.refresh()).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
-  await expect(catalog.ensure()).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
+  await expect(catalog.refresh()).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
+  await expect(catalog.ensure()).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
   expect(endpoint.requests).toHaveLength(1)
-  await expect(catalog.refresh()).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
+  await expect(catalog.refresh()).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
   expect(endpoint.requests).toHaveLength(2)
   expect(changed).toHaveBeenCalledTimes(1)
 })
@@ -168,7 +189,7 @@ it('recovers a cached initial failure through periodic refresh', async () => {
   endpoint.modelStatus = 503
   vi.stubEnv('COPILOT_DISCOVERY_KEY', 'test-key')
   const ctx = await host(endpoint, 'COPILOT_DISCOVERY_KEY', { modelRefreshInterval: 20 })
-  await expect(ctx.llm.listModels('copilot-api')).rejects.toMatchObject({ code: 'MODEL_DISCOVERY_FAILED' })
+  await expect(ctx.llm.listModels('copilot-api')).rejects.toMatchObject({ code: 'DISCOVERY_FAILED' })
   endpoint.modelStatus = 200
   await vi.waitFor(async () => { expect(await ctx.llm.listModels('copilot-api')).toHaveLength(2) })
 })

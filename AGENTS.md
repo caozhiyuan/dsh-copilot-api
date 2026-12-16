@@ -41,7 +41,7 @@ Instructions for AI coding agents working in `dsh-copilot-api`.
   bun test tests/models.bun.test.ts
   ```
 - **Full Vitest suite (builds `dist/` first, runs v8 coverage with 80% thresholds for lines/functions/statements)**:
-  Requires `HARNESS_SOURCE` pointing to a `deepseek-harness` checkout at pinned commit `687f282e8625c6b8d11ff58211a90524be2e4317` (only two test helpers are aliased in `vitest.config.js`; no Harness install or build is needed). Unset `NODE_USE_ENV_PROXY` if set in your environment.
+  Requires `HARNESS_SOURCE` pointing to a `deepseek-harness` checkout at pinned commit `3c8592f5417a5cb74e52832ac656260f3a3b58ee` (only the profile-composition test helper is aliased in `vitest.config.js`; no Harness install or build is needed). Unset `NODE_USE_ENV_PROXY` if set in your environment.
   ```sh
   # POSIX
   HARNESS_SOURCE=/absolute/path/deepseek-harness env -u NODE_USE_ENV_PROXY bun run test --coverage

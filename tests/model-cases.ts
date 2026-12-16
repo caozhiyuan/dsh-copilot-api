@@ -43,7 +43,7 @@ export function modelCases({ describe, expect, it }) {
       expect(parseModels(MODEL_LIST, Config({ protocol: "anthropic-messages", modelOverrides: { [MODEL_ID]: { reasoningEfforts: { off: "none", high: "bogus" } } } }))[0].reasoning).toBe(false)
     })
     it.each([{}, { data: [{}] }, { data: [{ id: "duplicate" }, { id: "duplicate" }] }])("rejects a malformed complete catalog", payload => {
-      expect(() => parseModels(payload, Config({}))).toThrow(expect.objectContaining({ code: "MODEL_DISCOVERY_FAILED" }))
+      expect(() => parseModels(payload, Config({}))).toThrow(expect.objectContaining({ code: "DISCOVERY_FAILED" }))
     })
     it("normalizes both endpoint forms and validates configuration without echoing secrets", () => {
       for (const baseURL of ["http://localhost:4141", "http://localhost:4141/", "http://localhost:4141/v1/"]) {
