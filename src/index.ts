@@ -4,7 +4,7 @@ import type { Context } from "@deepseek-ai/cordis"
 import { launchEnvironmentOf } from "@deepseek-ai/dsh-launch-environment"
 import { normalizeApiKey } from "@deepseek-ai/dsh-credentials"
 import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from "@deepseek-ai/dsh-llm"
-import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from "@deepseek-ai/dsh-llm"
+import type { LlmConfigurableProvider } from "@deepseek-ai/dsh-llm"
 import { Config, connectionOf } from "./config.ts"
 import { CopilotModelCatalog } from "./catalog.ts"
 import { CopilotApiAdapter } from "./provider.ts"
@@ -36,16 +36,14 @@ export function apply(ctx: Context, references: Config): void {
     }
     return checked.value
   }
-  let registration: AdapterRegistrationHandle | undefined
-  let directory: DirectoryRegistrationHandle | undefined
   const directoryEntries = (error?: string): LlmConfigurableProvider[] => [{
     provider: "copilot-api", displayName: "Copilot API", settingsNs, settingsPath: [],
     defaultBaseURL: baseURL, nativeAuth: { env: [keyRef], oauth: false },
     ...error === undefined ? {} : { error },
   }]
   const catalog = new CopilotModelCatalog(config, baseURL, resolveKey, error => {
-    directory?.replace(directoryEntries(error))
-    registration?.replace(["copilot-api"])
+    directory.replace(directoryEntries(error))
+    registration.replace(["copilot-api"])
   }, message => ctx.logger.warn(message))
   const adapter = new CopilotApiAdapter(catalog, {
     resolveApiKey: resolveKey,
@@ -55,8 +53,8 @@ export function apply(ctx: Context, references: Config): void {
     ),
     onReplayDegrade: () => ctx.logger.warn("copilot-api-provider: unusable assistant replay metadata; using provider-neutral history"),
   }, config.retryPolicy)
-  registration = ctx.llm.registerAdapter(["copilot-api"], adapter)
-  directory = ctx.llm.registerConfigurableProviders(directoryEntries())
+  const registration = ctx.llm.registerAdapter(["copilot-api"], adapter)
+  const directory = ctx.llm.registerConfigurableProviders(directoryEntries())
   ctx.llm.registerModelDiscovery(settingsNs, async (request, signal) => {
     // Endpoint/key drafts must not accidentally interrogate the active connection.
     if (request.baseURL !== undefined && connectionOf({ ...config, baseURL: request.baseURL }).baseURL !== baseURL) {

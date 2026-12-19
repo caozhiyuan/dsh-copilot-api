@@ -1,6 +1,6 @@
 /** Local HTTP gateway exercising the real pi-ai protocol implementations. */
 import { createServer } from 'node:http'
-import type { IncomingHttpHeaders, Server } from 'node:http'
+import type { IncomingHttpHeaders } from 'node:http'
 type Protocol = 'openai-responses' | 'anthropic-messages'
 
 export const MODEL_ID = 'codex/gpt-gateway'
@@ -70,13 +70,12 @@ export interface Gateway {
 }
 
 export async function gateway(protocol: Protocol): Promise<Gateway> {
-  let server: Server
   const state: Gateway = {
     url: '', requests: [], models: structuredClone(MODEL_LIST), modelStatus: 200, inferenceStatus: 200,
     failNext: 0, tool: false, hold: false, closed: 0,
     dispose: () => new Promise(resolve => { server.close(() => { resolve() }); server.closeAllConnections() }),
   }
-  server = createServer((request, response) => {
+  const server = createServer((request, response) => {
     const data: Buffer[] = []
     request.on('data', (chunk: Buffer) => { data.push(chunk) })
     request.on('end', async () => {

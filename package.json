@@ -112,9 +112,10 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "lint": "bun lint --no-script",
     "prepack": "npm run build",
     "test": "npm run build && vitest run --config vitest.config.js",
-    "typecheck": "tsc --project tsconfig.json --noEmit && tsc --project tsconfig.client.json"
+    "typecheck": "bun check --noEmit -p tsconfig.json && bun check --noEmit -p tsconfig.client.json"
   },
   "engines": {
     "node": ">=22.13.0",
