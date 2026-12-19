@@ -1,7 +1,7 @@
 {
   "name": "dsh-copilot-api",
-  "version": "0.2.1",
-  "description": "DeepSeek Harness provider for a copilot-api gateway",
+  "version": "0.2.2",
+  "description": "DeepSeek Harness provider for the @jeffreycao/copilot-api gateway",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/caozhiyuan/dsh-copilot-api.git"
